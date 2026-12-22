@@ -2,6 +2,7 @@ import '../color_contrast.dart';
 import '../date_utils.dart';
 import '../markday_event.dart';
 import '../material.dart';
+import '../recurrence_description.dart';
 
 /// The list of one day's events, by time of day.
 class MarkdayDayEvents extends StatelessWidget {
@@ -57,6 +58,13 @@ class _EventTile extends StatelessWidget {
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(event.date));
 
+    final recurrenceDescription = event.recurrence == null
+        ? null
+        : describeRecurrence(
+            event.recurrence!,
+            start: event.date,
+          );
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
@@ -68,7 +76,11 @@ class _EventTile extends StatelessWidget {
       ),
       title: Text(event.title),
       subtitle: Text(
-        [time, if (event.description != null) event.description!].join(' · '),
+        [
+          time,
+          if (event.description != null) event.description!,
+          if (recurrenceDescription != null) recurrenceDescription,
+        ].join(' · '),
       ),
     );
   }

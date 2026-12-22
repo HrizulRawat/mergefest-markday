@@ -472,9 +472,17 @@ class _ExamplePageState extends State<ExamplePage> {
   }) {
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(event.date));
+
     final linkEvent = day == null || event.recurrence == null
         ? event
         : _occurrenceOn(event, day);
+
+    final recurrenceDescription = event.recurrence == null
+        ? null
+        : describeRecurrence(
+            event.recurrence!,
+            start: event.date,
+          );
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -487,7 +495,11 @@ class _ExamplePageState extends State<ExamplePage> {
       ),
       title: Text(event.title),
       subtitle: Text(
-        [time, if (event.description != null) event.description!].join(' · '),
+        [
+          time,
+          if (event.description != null) event.description!,
+          if (recurrenceDescription != null) recurrenceDescription,
+        ].join(' · '),
       ),
       trailing: PopupMenuButton<Uri>(
         tooltip: 'Add to calendar',
