@@ -16,6 +16,37 @@ void main() {
     ),
   ];
 
+  testWidgets('a weekly bootcamp shows the dates of the week in view',
+      (tester) async {
+    final camp = MarkdayEvent(
+      title: 'Bootcamp',
+      date: DateTime(2026, 12, 14, 9),
+      end: DateTime(2026, 12, 15, 17),
+      recurrence: MarkdayRecurrence(frequency: MarkdayFrequency.weekly),
+    );
+    await tester.pumpWidget(wrap(MarkdayDayEvents(
+      day: DateTime(2026, 12, 22),
+      events: [camp],
+    )));
+    expect(find.textContaining('Dec 21 – Dec 22'), findsOneWidget);
+    expect(find.text('9:00 AM'), findsNothing);
+  });
+
+  testWidgets('a recurring midnight end excludes the following day',
+      (tester) async {
+    final camp = MarkdayEvent(
+      title: 'Bootcamp',
+      date: DateTime(2026, 12, 21, 9),
+      end: DateTime(2026, 12, 23),
+      recurrence: MarkdayRecurrence(frequency: MarkdayFrequency.weekly),
+    );
+    await tester.pumpWidget(wrap(MarkdayDayEvents(
+      day: DateTime(2027, 1, 5),
+      events: [camp],
+    )));
+    expect(find.textContaining('Jan 4 – Jan 5'), findsOneWidget);
+  });
+
   testWidgets('shows the date and a row per event, earliest first',
       (tester) async {
     await tester.pumpWidget(
@@ -23,7 +54,8 @@ void main() {
     );
 
     expect(find.text('Thursday, December 10, 2026'), findsOneWidget);
-    expect(find.text('9:00 AM · 90 minutes'), findsOneWidget);
+    expect(find.text('9:00 AM'), findsOneWidget);
+    expect(find.text('90 minutes'), findsOneWidget);
     expect(find.text('2:00 PM'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('OA')).dy,
@@ -81,6 +113,48 @@ void main() {
     );
   });
 
+  testWidgets('calls onUrlTap when a linked event row is tapped',
+      (tester) async {
+    Uri? tappedUrl;
+    final url = Uri.parse('https://example.com/assessment');
+
+    await tester.pumpWidget(
+      wrap(MarkdayDayEvents(
+        day: day,
+        events: [
+          MarkdayEvent(
+            title: 'Linked assessment',
+            date: DateTime(2026, 12, 10, 9),
+            url: url,
+          ),
+        ],
+        onUrlTap: (value) => tappedUrl = value,
+      )),
+    );
+
+    expect(find.byTooltip('Event link'), findsOneWidget);
+    await tester.tap(find.text('Linked assessment'));
+    expect(tappedUrl, url);
+  });
+
+  testWidgets('hides the link icon when onUrlTap is not provided',
+      (tester) async {
+    await tester.pumpWidget(
+      wrap(MarkdayDayEvents(
+        day: day,
+        events: [
+          MarkdayEvent(
+            title: 'Linked assessment',
+            date: DateTime(2026, 12, 10, 9),
+            url: Uri.parse('https://example.com/assessment'),
+          ),
+        ],
+      )),
+    );
+
+    expect(find.text('Linked assessment'), findsOneWidget);
+    expect(find.byTooltip('Event link'), findsNothing);
+  });
   testWidgets('shows the default empty state', (tester) async {
     await tester.pumpWidget(
       wrap(MarkdayDayEvents(day: day, events: const [])),
