@@ -167,7 +167,7 @@ void main() {
       );
 
       expect(
-        describeRecurrence(recurrence, start: start),
+        describeRecurrence(recurrence, start: DateTime(2026, 12, 22)),
         'Every day, 10 times, except 1 Jan',
       );
     });

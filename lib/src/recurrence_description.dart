@@ -19,9 +19,9 @@ String describeRecurrence(
 
     case MarkdayFrequency.weekly:
       final weekdays = (recurrence.weekdays.isEmpty
-            ? [start.weekday]
-            : recurrence.weekdays.toList())
-          ..sort();
+          ? [start.weekday]
+          : recurrence.weekdays.toList())
+        ..sort();
 
       const names = [
         'Monday',
@@ -45,13 +45,15 @@ String describeRecurrence(
 
     case MarkdayFrequency.monthly:
       final monthDays = (recurrence.monthDays.isEmpty
-            ? [start.day]
-            : recurrence.monthDays.toList())
-          ..sort((a, b) {
-            // Positive dates occur before dates counted back from month end.
-            if (a.isNegative != b.isNegative) return a.isNegative ? 1 : -1;
-            return a.abs().compareTo(b.abs());
-          });
+          ? [start.day]
+          : recurrence.monthDays.toList())
+        ..sort((a, b) {
+          // Positive dates occur before dates counted back from month end.
+          if (a.isNegative != b.isNegative) return a.isNegative ? 1 : -1;
+          return a.abs().compareTo(b.abs());
+        });
+
+      final hasNegativeDays = monthDays.any((day) => day < 0);
 
       final days = _joinList(monthDays.map((day) {
         if (day < 0) {
@@ -59,7 +61,12 @@ String describeRecurrence(
           if (distance == 1) return 'the last day';
           return 'the ${_ordinalWord(distance)}-to-last day';
         }
-        return 'the ${_ordinal(day)}';
+
+        final ordinal = _ordinal(day);
+        if (hasNegativeDays || day == monthDays.first) {
+          return 'the $ordinal';
+        }
+        return ordinal;
       }).toList());
 
       final intervalText =
@@ -77,10 +84,7 @@ String describeRecurrence(
     if (count > 1) description += ', $count times';
   }
 
-  final skippedDates = recurrence.skipDates
-      .map(_dateOnly)
-      .toSet()
-      .toList()
+  final skippedDates = recurrence.skipDates.map(_dateOnly).toSet().toList()
     ..sort();
 
   if (skippedDates.length == 1) {
@@ -139,9 +143,8 @@ Iterable<DateTime> _scheduledDates(
       }
 
     case MarkdayFrequency.monthly:
-      final monthDays = recurrence.monthDays.isEmpty
-          ? [start.day]
-          : recurrence.monthDays;
+      final monthDays =
+          recurrence.monthDays.isEmpty ? [start.day] : recurrence.monthDays;
       for (var period = 0;; period++) {
         final month = DateTime(
           first.year,
@@ -149,8 +152,7 @@ Iterable<DateTime> _scheduledDates(
         );
         final lastDay = DateTime(month.year, month.month + 1, 0).day;
         final dates = {
-          for (final day in monthDays)
-            day > 0 ? day : lastDay + 1 + day,
+          for (final day in monthDays) day > 0 ? day : lastDay + 1 + day,
         }.where((day) => day >= 1 && day <= lastDay).toList()
           ..sort();
         for (final day in dates) {
