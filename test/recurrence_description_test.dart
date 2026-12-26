@@ -86,7 +86,7 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every month on the 1st, 15th and last day',
+        'Every month on the 1st, the 15th and the last day',
       );
     });
 
@@ -98,7 +98,7 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every month on last day',
+        'Every month on the last day',
       );
     });
 
@@ -110,7 +110,7 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every month on second-to-last day',
+        'Every month on the second-to-last day',
       );
     });
 
