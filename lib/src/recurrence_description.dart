@@ -56,10 +56,10 @@ String describeRecurrence(
       final days = _joinList(monthDays.map((day) {
         if (day < 0) {
           final distance = day.abs();
-          if (distance == 1) return 'last day';
-          return '${_ordinalWord(distance)}-to-last day';
+          if (distance == 1) return 'the last day';
+          return 'the ${_ordinalWord(distance)}-to-last day';
         }
-        return _ordinal(day);
+        return 'the ${_ordinal(day)}';
       }).toList());
 
       final intervalText =
