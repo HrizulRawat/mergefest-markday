@@ -569,13 +569,24 @@ class _ExamplePageState extends State<ExamplePage>
         ),
       ),
       title: Text(event.title),
-      subtitle: Text(
-        [
-          time,
-          if (event.description != null) event.description!,
-          if (recurrenceDescription != null) recurrenceDescription,
-        ].join(' · '),
-      ),
+      subtitle: recurrenceDescription == null
+          ? Text(
+              [
+                time,
+                if (event.description != null) event.description!,
+              ].join(' · '),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text([
+                  time,
+                  if (event.description != null) event.description!,
+                ].join(' · ')),
+                Text(recurrenceDescription),
+              ],
+            ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
