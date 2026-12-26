@@ -125,6 +125,10 @@ class _EventTile extends StatelessWidget {
     final localizations = MaterialLocalizations.of(context);
     final time = _dates(localizations) ??
         localizations.formatTimeOfDay(TimeOfDay.fromDateTime(item.start));
+    final subtitle = [
+      time,
+      if (event.description != null) event.description!,
+    ].join(' · ');
 
     final recurrenceDescription = event.recurrence == null
         ? null
@@ -152,15 +156,16 @@ class _EventTile extends StatelessWidget {
         ),
       ),
       title: Text(event.title),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(time),
-          if (event.description != null) Text(event.description!),
-          if (recurrenceDescription != null) Text(recurrenceDescription),
-        ],
-      ),
+      subtitle: recurrenceDescription == null
+          ? Text(subtitle)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(subtitle),
+                Text(recurrenceDescription),
+              ],
+            ),
     );
   }
 }
