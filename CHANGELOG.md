@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.0 (unreleased)
+- Add `describeRecurrence` to describe recurring events in words.
 - Add optional `url` to `MarkdayEvent` and `onUrlTap` callbacks to `MarkdayDayEvents` and `MarkdayAgenda` to open event links.
 
 - Move or restore individual sessions with `MarkdayRecurrence.rescheduled` and identify them by their original start.
@@ -32,6 +33,6 @@
 - `MarkdayFormat.week` shows one week and lets the arrows and swipes move by a week.
 - `eventsToIcs` preserves recurring events, their duration and skipped dates. Each moved session is exported as an override with the series UID and original start.
 - `ensureVisibleColor` and `colorContrastRatio` keep event colours visible on any background.
-- `dimPastDays` fades the past part of multi-day event bars (and their `+N` overflow counts on past days), splitting bars that cross today so the title appears once on the unfaded part.
+- `dimPastDays` fades the past part of multi-day event bars (and their "+N" overflow counts on past days), splitting bars that cross today so the title appears once on the unfaded part.
 - `MarkdayCalendar`, `MarkdayAgenda` and `MarkdayTimeline` move on to the new day at midnight, without the app rebuilding them.
 - `MarkdayYear` shows all twelve months as compact grids with event dots, year navigation, and `onMonthSelected` to open a month.
