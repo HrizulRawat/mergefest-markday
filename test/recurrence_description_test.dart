@@ -10,10 +10,7 @@ void main() {
         frequency: MarkdayFrequency.daily,
       );
 
-      expect(
-        describeRecurrence(recurrence, start: start),
-        'Every day',
-      );
+      expect(describeRecurrence(recurrence, start: start), 'Every day');
     });
 
     test('describes daily recurrence with interval', () {
@@ -22,24 +19,18 @@ void main() {
         interval: 2,
       );
 
-      expect(
-        describeRecurrence(recurrence, start: start),
-        'Every 2 days',
-      );
+      expect(describeRecurrence(recurrence, start: start), 'Every 2 days');
     });
 
-    test('uses event weekday when weekly weekdays are empty', () {
+    test('uses the event weekday in the default weekly recurrence', () {
       final recurrence = MarkdayRecurrence(
         frequency: MarkdayFrequency.weekly,
       );
 
-      expect(
-        describeRecurrence(recurrence, start: start),
-        'Every week on Mon',
-      );
+      expect(describeRecurrence(recurrence, start: start), 'Every Monday');
     });
 
-    test('describes multiple weekdays in sorted order', () {
+    test('describes multiple weekdays in sorted natural language', () {
       final recurrence = MarkdayRecurrence(
         frequency: MarkdayFrequency.weekly,
         interval: 2,
@@ -48,18 +39,30 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every 2 weeks on Tue and Thu',
+        'Every 2 weeks on Tuesday and Thursday',
       );
     });
 
-    test('uses event day when monthly monthDays are empty', () {
+    test('describes a weekly list without repeating "and"', () {
+      final recurrence = MarkdayRecurrence(
+        frequency: MarkdayFrequency.weekly,
+        weekdays: {1, 2, 3, 4, 5},
+      );
+
+      expect(
+        describeRecurrence(recurrence, start: start),
+        'Every Monday, Tuesday, Wednesday, Thursday and Friday',
+      );
+    });
+
+    test('uses the event day when monthly monthDays are empty', () {
       final recurrence = MarkdayRecurrence(
         frequency: MarkdayFrequency.monthly,
       );
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every month on 21st',
+        'Every month on the 21st',
       );
     });
 
@@ -71,7 +74,19 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every month on 1st and 15th',
+        'Every month on the 1st and 15th',
+      );
+    });
+
+    test('orders positive days before days counted from month end', () {
+      final recurrence = MarkdayRecurrence(
+        frequency: MarkdayFrequency.monthly,
+        monthDays: {-1, 15, 1},
+      );
+
+      expect(
+        describeRecurrence(recurrence, start: start),
+        'Every month on the 1st, 15th and last day',
       );
     });
 
@@ -95,7 +110,7 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every month on 2nd-to-last day',
+        'Every month on second-to-last day',
       );
     });
 
@@ -107,7 +122,7 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every 3 months on 21st',
+        'Every 3 months on the 21st',
       );
     });
 
@@ -123,16 +138,13 @@ void main() {
       );
     });
 
-    test('describes singular count correctly', () {
+    test('never displays "1 time"', () {
       final recurrence = MarkdayRecurrence(
         frequency: MarkdayFrequency.weekly,
         count: 1,
       );
 
-      expect(
-        describeRecurrence(recurrence, start: start),
-        'Every week on Mon, 1 time',
-      );
+      expect(describeRecurrence(recurrence, start: start), 'Every Monday');
     });
 
     test('describes plural count correctly', () {
@@ -143,7 +155,33 @@ void main() {
 
       expect(
         describeRecurrence(recurrence, start: start),
-        'Every week on Mon, 10 times',
+        'Every Monday, 10 times',
+      );
+    });
+
+    test('subtracts skipped scheduled dates from the displayed count', () {
+      final recurrence = MarkdayRecurrence(
+        frequency: MarkdayFrequency.daily,
+        count: 11,
+        skipDates: {DateTime(2027, 1, 1)},
+      );
+
+      expect(
+        describeRecurrence(recurrence, start: start),
+        'Every day, 10 times, except 1 Jan',
+      );
+    });
+
+    test('does not subtract a skipped date outside the counted series', () {
+      final recurrence = MarkdayRecurrence(
+        frequency: MarkdayFrequency.daily,
+        count: 3,
+        skipDates: {DateTime(2027, 1, 1)},
+      );
+
+      expect(
+        describeRecurrence(recurrence, start: start),
+        'Every day, 3 times, except 1 Jan',
       );
     });
 
