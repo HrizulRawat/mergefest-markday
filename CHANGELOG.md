@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased)
 - Add `describeRecurrence` to describe recurring events in words.
-- Add optional `url` to `MarkdayEvent` and `onUrlTap` callbacks to `MarkdayDayEvents` and `MarkdayAgenda` to open event links.
+- `MarkdayDayEvents` and `MarkdayAgenda` now show event end times (and end dates for multi-day events, or the date for full-day midnight-to-midnight events).- Add optional `url` to `MarkdayEvent` and `onUrlTap` callbacks to `MarkdayDayEvents` and `MarkdayAgenda` to open event links.
 
 - Move or restore individual sessions with `MarkdayRecurrence.rescheduled` and identify them by their original start.
 - `MarkdayContinuousCalendar` scrolls through consecutive weeks across months. `MarkdayController.selectVisibleDay` selects a day without moving the current month or week.
