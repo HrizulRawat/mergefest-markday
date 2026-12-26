@@ -54,8 +54,7 @@ void main() {
     );
 
     expect(find.text('Thursday, December 10, 2026'), findsOneWidget);
-    expect(find.text('9:00 AM'), findsOneWidget);
-    expect(find.text('90 minutes'), findsOneWidget);
+    expect(find.text('9:00 AM · 90 minutes'), findsOneWidget);
     expect(find.text('2:00 PM'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('OA')).dy,
@@ -70,6 +69,22 @@ void main() {
         Theme.of(tester.element(find.text('OA'))).colorScheme.primary
       ],
     );
+  });
+
+  testWidgets('shows the recurrence sentence under a recurring event title',
+      (tester) async {
+    final recurring = MarkdayEvent(
+      title: 'Weekly mock interview',
+      date: DateTime(2026, 12, 7, 9),
+      recurrence: MarkdayRecurrence(frequency: MarkdayFrequency.weekly),
+    );
+
+    await tester.pumpWidget(
+      wrap(MarkdayDayEvents(day: day, events: [recurring])),
+    );
+
+    expect(find.text('Weekly mock interview'), findsOneWidget);
+    expect(find.text('Every Monday'), findsOneWidget);
   });
 
   testWidgets('builds rows with eventBuilder, earliest first', (tester) async {
@@ -155,6 +170,7 @@ void main() {
     expect(find.text('Linked assessment'), findsOneWidget);
     expect(find.byTooltip('Event link'), findsNothing);
   });
+
   testWidgets('shows the default empty state', (tester) async {
     await tester.pumpWidget(
       wrap(MarkdayDayEvents(day: day, events: const [])),
